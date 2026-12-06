@@ -21,7 +21,7 @@ short video with Wan 2.2 (image to video), using the local Krita AI Diffusion se
     When turned on, RIFE goes from ×2 to ×4 to stay just as smooth (32 fps).
   - GIF preview inside the panel (hide it with the eye); click it to open the video.
     Buttons to stop, open the folder and change it.
-  - Help when resting the mouse 2 seconds on each button, and a "?" button (top right):
+  - Help when resting the mouse a moment on each button, and a "?" button (top right):
     help with tabs and a "Status" tab that says whether the server, models, RIFE and
     ffmpeg are there. This README also opens from there.
   - Below the smoothness buttons you see what you will get: how many seconds Wan

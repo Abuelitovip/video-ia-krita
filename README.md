@@ -8,6 +8,8 @@
 ![Wan 2.2](https://img.shields.io/badge/model-Wan%202.2-FF6F00)
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 
+<video src="assets/demo.mp4" controls width="700"></video>
+
 An unofficial Krita plugin that adds an **🎥 AI Video** panel, turning your canvas into a short video with **Wan 2.2** (image-to-video), using the local server from Krita AI Diffusion.
 
 Write what should move, press generate, and get a video — no rendering pipeline to set up.
@@ -21,7 +23,7 @@ Write what should move, press generate, and get a video — no rendering pipelin
 - 🪄 **Smoothness**: a fast ffmpeg pass (no downloads), or RIFE for better quality — the panel offers to install it (~40 MB) the first time it's needed. With RIFE you pick ×2, ×3 or ×4 interpolation.
 - 🐢 **Slow motion**: plays the video at half speed by generating half the seconds (much faster) and filling the rest with interpolated frames — a 10 s slow-mo clip costs about as much as a 5 s one. Great for gentle motion (hair, smoke, breathing). RIFE automatically steps up to ×4 to keep it just as smooth (32 fps).
 - 👁️ **Live preview**: a GIF preview inside the panel (toggle with the eye icon), click to open the video. Buttons to stop, open the output folder, or change it.
-- ❓ **Built-in help**: hover any button for 2 seconds for a tooltip, or open the "?" panel for a guided walkthrough and a **Status** tab that checks whether the server, models, RIFE and ffmpeg are all in place. This README is also linked from there.
+- ❓ **Built-in help**: hover any button for a moment for a tooltip, or open the "?" panel for a guided walkthrough and a **Status** tab that checks whether the server, models, RIFE and ffmpeg are all in place. This README is also linked from there.
 - 📊 **Time estimate**: shown live below the smoothness controls — how many seconds Wan has to generate (the slow part) and how long the final video will be, at what fps.
 
 ## 🌐 Languages

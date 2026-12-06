@@ -21,7 +21,7 @@ vídeo corto con Wan 2.2 (imagen a vídeo), usando el servidor local de Krita AI
     Al activarla, RIFE pasa de ×2 a ×4 para seguir igual de fluido (32 fps).
   - Vista previa en GIF dentro del panel (se puede ocultar con el ojo); clic en ella para
     abrir el vídeo. Botones para detener, abrir la carpeta y cambiarla.
-  - Ayuda al dejar el ratón 2 segundos sobre cada botón, y botón "?" (arriba a la
+  - Ayuda al dejar el ratón un momento sobre cada botón, y botón "?" (arriba a la
     derecha): ayuda con pestañas y una pestaña "Estado" que dice si están el servidor,
     los modelos, RIFE y ffmpeg. Desde ahí también se abre este LEEME.
   - Debajo de los botones de fluidez se ve qué saldrá: cuántos segundos genera Wan (lo

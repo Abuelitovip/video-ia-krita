@@ -8,6 +8,8 @@
 ![Wan 2.2](https://img.shields.io/badge/modelo-Wan%202.2-FF6F00)
 ![Licencia](https://img.shields.io/badge/licencia-Apache--2.0-blue)
 
+<video src="assets/demo.mp4" controls width="700"></video>
+
 Complemento no oficial que añade a Krita un panel **🎥 Vídeo IA**, convirtiendo tu lienzo en un vídeo corto con **Wan 2.2** (imagen a vídeo), usando el servidor local de Krita AI Diffusion.
 
 Escribe qué debe moverse, pulsa generar, y obtén un vídeo — sin montar ningún pipeline de renderizado.
@@ -21,7 +23,7 @@ Escribe qué debe moverse, pulsa generar, y obtén un vídeo — sin montar ning
 - 🪄 **Fluidez**: un paso rápido con ffmpeg (sin descargas), o RIFE para mejor calidad — el panel ofrece instalarlo (~40 MB) la primera vez que haga falta. Con RIFE eliges ×2, ×3 o ×4 de interpolación.
 - 🐢 **Cámara lenta**: reproduce a mitad de velocidad generando la mitad de segundos (mucho más rápido) y rellenando el resto con fotogramas interpolados — un vídeo a cámara lenta de 10 s cuesta casi lo mismo que uno de 5 s. Ideal para movimientos suaves (pelo, humo, respiración). RIFE sube automáticamente a ×4 para seguir igual de fluido (32 fps).
 - 👁️ **Vista previa en vivo**: un GIF dentro del panel (se oculta con el icono del ojo), clic para abrir el vídeo. Botones para detener, abrir la carpeta de salida o cambiarla.
-- ❓ **Ayuda integrada**: deja el ratón 2 segundos sobre cualquier botón para ver un consejo, o abre el panel "?" para una guía con pestañas y una pestaña **Estado** que comprueba si el servidor, los modelos, RIFE y ffmpeg están todos listos. Este LEEME también se abre desde ahí.
+- ❓ **Ayuda integrada**: deja el ratón un momento sobre cualquier botón para ver un consejo, o abre el panel "?" para una guía con pestañas y una pestaña **Estado** que comprueba si el servidor, los modelos, RIFE y ffmpeg están todos listos. Este LEEME también se abre desde ahí.
 - 📊 **Estimación de tiempo**: se ve en vivo bajo los controles de fluidez — cuántos segundos tiene que generar Wan (la parte lenta) y cuánto durará el vídeo final, a cuántos fotogramas por segundo.
 
 ## 🌐 Idiomas

@@ -11,7 +11,7 @@ from . import ayuda as ventana_ayuda, idiomas, nucleo
 from .idiomas import t
 
 AJUSTES = "video_ia"
-RETARDO_AYUDA_MS = 2000           # tiempo con el ratón encima antes de mostrar la ayuda
+RETARDO_AYUDA_MS = 600            # tiempo con el ratón encima antes de mostrar la ayuda
 URL_AI_DIFFUSION = "https://github.com/Acly/krita-ai-diffusion"
 
 
@@ -136,9 +136,9 @@ class PanelVideoIA(DockWidget):
         self.aviso = QLabel(wordWrap=True, openExternalLinks=True, textFormat=Qt.RichText)
         self.aviso.setObjectName("aviso"); self.aviso.setStyleSheet("#aviso { color: #e0a040; }")
         self.b_instalar = self._boton(["download", "arrow-down", "document-import"], QStyle.SP_ArrowDown,
-                                      "", self.instalar)
+                                      "", self.instalar, color="descargar")
         self.b_recomprobar = self._boton(["view-refresh", "reload-preset"], QStyle.SP_BrowserReload,
-                                         "", self.comprobar)
+                                         "", self.comprobar, color="refrescar")
         self.b_ayuda = QToolButton(autoRaise=True)
         self.b_ayuda.setIcon(ventana_ayuda.icono("ayuda"))
         self.b_ayuda.setIconSize(QSize(18, 18))
@@ -153,54 +153,75 @@ class PanelVideoIA(DockWidget):
         self.texto.setFixedHeight(64)
         v.addWidget(self.texto)
 
+        # fila 1: rápido, bueno, tiempo (reloj de arena), bucle
         fila = QHBoxLayout()
-        self.c_bucle = QCheckBox(checked=Krita.instance().readSetting(AJUSTES, "bucle", "1") == "1")
-        self.c_peli = QCheckBox(checked=Krita.instance().readSetting(AJUSTES, "pelicula", "1") == "1")
-        self.duracion = QSpinBox(minimum=1, maximum=10, suffix=" s",
-                                 value=int(Krita.instance().readSetting(AJUSTES, "segundos", "4")))
-        self.duracion.valueChanged.connect(self._aviso_duracion)
-        self.reps = QSpinBox(minimum=1, maximum=10, value=1,   # siempre empieza en ×1
-                             prefix="×")
-        self.c_bucle.toggled.connect(self.reps.setEnabled)
-        self.reps.setEnabled(self.c_bucle.isChecked())
         self.b_ffmpeg = self._boton(["interpolation_linear", "interpolation_sharp"], QStyle.SP_MediaSeekForward,
                                     "",
-                                    lambda: self._fluidez("ffmpeg"))
+                                    lambda: self._fluidez("ffmpeg"), color="rapido", texto=True)
         self.b_rife = self._boton(["interpolation_smooth", "interpolation_bezier"], QStyle.SP_MediaSkipForward,
                                   "",
-                                  lambda: self._fluidez("rife"))
+                                  lambda: self._fluidez("rife"), color="bueno", texto=True)
         for b in (self.b_ffmpeg, self.b_rife):
             b.setCheckable(True)
         modo = Krita.instance().readSetting(AJUSTES, "fluidez", "no")
         self.b_ffmpeg.setChecked(modo == "ffmpeg")
         self.b_rife.setChecked(modo == "rife")
-        for w in (self.c_bucle, self.c_peli, self.duracion, self.reps):
-            fila.addWidget(w)
+        self.l_tiempo = self._icono_label("lenta")
+        self.duracion = QSpinBox(minimum=1, maximum=10, suffix=" s",
+                                 value=int(Krita.instance().readSetting(AJUSTES, "segundos", "4")))
+        self.duracion.valueChanged.connect(self._aviso_duracion)
+        self.c_bucle = QCheckBox(checked=Krita.instance().readSetting(AJUSTES, "bucle", "1") == "1")
+        self.c_bucle.setIcon(ventana_ayuda.icono("tab_bucle"))
+        self.c_bucle.setIconSize(QSize(16, 16))
+        fila.addWidget(self.b_ffmpeg)
+        fila.addWidget(self.b_rife)
+        fila.addSpacing(8)
+        fila.addWidget(self.l_tiempo)
+        fila.addWidget(self.duracion)
+        fila.addSpacing(8)
+        fila.addWidget(self.c_bucle)
         fila.addStretch(1)
         v.addLayout(fila)
 
+        # fila 2: cámara lenta, película, cuántos fotogramas inventa RIFE
         fila = QHBoxLayout()
+        self.c_lenta = QCheckBox(checked=Krita.instance().readSetting(AJUSTES, "lenta", "0") == "1")
+        self.c_lenta.setIcon(ventana_ayuda.icono("lenta"))
+        self.c_lenta.setIconSize(QSize(16, 16))
+        self.c_peli = QCheckBox(checked=Krita.instance().readSetting(AJUSTES, "pelicula", "1") == "1")
+        self.c_peli.setIcon(ventana_ayuda.icono("pelicula"))
+        self.c_peli.setIconSize(QSize(16, 16))
+        self.l_fotogramas = QLabel()
+        self.l_fotogramas.setStyleSheet("color: gray; font-size: 11px;")
         self.multiplicador = QComboBox()
         for n in (2, 3, 4):
             self.multiplicador.addItem(f"×{n}", n)
         self.multiplicador.setCurrentIndex(
             max(0, self.multiplicador.findData(int(Krita.instance().readSetting(AJUSTES, "multiplicador", "2")))))
-        self.c_lenta = QCheckBox(checked=Krita.instance().readSetting(AJUSTES, "lenta", "0") == "1")
-        self.l_resumen = QLabel()
-        self.l_resumen.setObjectName("resumen"); self.l_resumen.setStyleSheet("#resumen { font-size: 11px; color: gray; }")
-        for w in (self.b_ffmpeg, self.b_rife, self.multiplicador, self.c_lenta):
-            fila.addWidget(w)
-        fila.addWidget(self.l_resumen, 1)
+        fila.addWidget(self.c_lenta)
+        fila.addSpacing(8)
+        fila.addWidget(self.c_peli)
+        fila.addSpacing(8)
+        fila.addWidget(self.l_fotogramas)
+        fila.addWidget(self.multiplicador)
+        fila.addStretch(1)
         v.addLayout(fila)
         self.multiplicador.currentIndexChanged.connect(self._cambio_fluidez)
         self._antes_lenta = None    # multiplicador que había antes de que la cámara lenta lo subiera
         self.c_lenta.toggled.connect(self._al_cambiar_lenta)
 
+        # fila 3: el resumen de lo que va a tardar / durar
+        fila = QHBoxLayout()
+        self.l_resumen = QLabel()
+        self.l_resumen.setObjectName("resumen"); self.l_resumen.setStyleSheet("#resumen { font-size: 11px; color: gray; }")
+        fila.addWidget(self.l_resumen, 1)
+        v.addLayout(fila)
+
         fila = QHBoxLayout()
         self.b_generar = self._boton(["animation_play", "media-playback-start", "krita_tool_smart_patch"],
-                                     QStyle.SP_MediaPlay, "", self.generar, 28)
+                                     QStyle.SP_MediaPlay, "", self.generar, 28, color="generar")
         self.b_detener = self._boton(["animation_stop", "media-playback-stop"], QStyle.SP_MediaStop,
-                                     "", self.detener, 28)
+                                     "", self.detener, 28, color="detener")
         self.b_detener.setEnabled(False)
         self.barra = QProgressBar(textVisible=False, maximumHeight=10)
         fila.addWidget(self.b_generar)
@@ -236,14 +257,14 @@ class PanelVideoIA(DockWidget):
 
         fila = QHBoxLayout()
         self.b_abrir = self._boton(["document-open", "folder"], QStyle.SP_DirOpenIcon,
-                                   "", self.abrir_carpeta)
+                                   "", self.abrir_carpeta, color="carpeta")
         self.b_cambiar = self._boton(["configure", "folder-new", "document-save-as"], QStyle.SP_FileDialogNewFolder,
-                                     "", self.cambiar_carpeta)
+                                     "", self.cambiar_carpeta, color="engranaje")
         self.l_carpeta = QLabel()
         self.l_carpeta.setObjectName("carpeta"); self.l_carpeta.setStyleSheet("#carpeta { font-size: 11px; color: gray; }")
         fila.addWidget(self.b_abrir)
         self.b_vista = self._boton(["visible", "view-preview"], QStyle.SP_DesktopIcon,
-                                   "", self.alternar_vista)
+                                   "", self.alternar_vista, color="vista")
         self.b_vista.setCheckable(True)
         self.b_vista.setChecked(Krita.instance().readSetting(AJUSTES, "vista", "1") == "1")
         fila.addWidget(self.b_cambiar)
@@ -253,8 +274,22 @@ class PanelVideoIA(DockWidget):
         self._mostrar_carpeta()
         self._mostrar_vista(self.b_vista.isChecked())
 
-        # los botones activables se ven claramente cuando están activos
-        raiz.setStyleSheet("QToolButton:checked { background: rgba(90, 150, 255, 110); border-radius: 3px; }")
+        # los botones activables se ven claramente cuando están activos, y el resto de controles
+        # recibe un toque de color a juego con los iconos (checkboxes, combo, barra de progreso)
+        raiz.setStyleSheet("""
+            QToolButton:checked { background: rgba(90, 150, 255, 110); border-radius: 3px; }
+            QCheckBox::indicator { width: 15px; height: 15px; border-radius: 3px;
+                border: 1px solid rgba(140, 140, 140, 150); }
+            QCheckBox::indicator:checked { background: #43a047; border-color: #43a047; }
+            QCheckBox::indicator:hover { border-color: #7ab0ff; }
+            QComboBox { border: 1px solid rgba(140, 140, 140, 120); border-radius: 4px; padding: 1px 4px; }
+            QComboBox:focus, QComboBox:on { border-color: #8e24aa; }
+            QSpinBox { border: 1px solid rgba(140, 140, 140, 120); border-radius: 4px; padding: 1px 2px; }
+            QSpinBox:focus { border-color: #7ab0ff; }
+            QProgressBar { background: rgba(140, 140, 140, 40); border-radius: 5px; }
+            QProgressBar::chunk { background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                stop:0 #43a047, stop:1 #7ab0ff); border-radius: 5px; }
+        """)
         self.setWidget(raiz)
         self._requisitos(None)
         self._traducir()
@@ -268,11 +303,15 @@ class PanelVideoIA(DockWidget):
         self.texto.setPlaceholderText(t("prompt_placeholder"))
         for w, clave in ((self.c_bucle, "chk_loop"), (self.c_peli, "chk_film"), (self.c_lenta, "chk_slow")):
             w.setText(t(clave))
+        self.l_fotogramas.setText(t("lbl_multiplier"))
+        self.b_ffmpeg.setText(t("lbl_fast"))
+        self.b_rife.setText(t("lbl_good"))
         for w, clave in ((self.b_instalar, "tip_install_models"), (self.b_recomprobar, "tip_recheck"),
                          (self.b_ayuda, "tip_help"), (self.texto, "tip_prompt"), (self.c_bucle, "tip_loop"),
-                         (self.c_peli, "tip_film"), (self.duracion, "tip_duration"), (self.reps, "tip_repeats"),
+                         (self.c_peli, "tip_film"), (self.duracion, "tip_duration"), (self.l_tiempo, "tip_duration"),
                          (self.b_ffmpeg, "tip_ffmpeg"), (self.b_rife, "tip_rife"),
-                         (self.multiplicador, "tip_multiplier"), (self.c_lenta, "tip_slow"),
+                         (self.l_fotogramas, "tip_multiplier"), (self.multiplicador, "tip_multiplier"),
+                         (self.c_lenta, "tip_slow"),
                          (self.l_resumen, "tip_summary"), (self.b_generar, "tip_generate"),
                          (self.b_detener, "tip_stop"), (self.l_ultimo, "tip_last"),
                          (self.b_abrir, "tip_open_folder"), (self.b_cambiar, "tip_change_folder"),
@@ -431,14 +470,21 @@ class PanelVideoIA(DockWidget):
         self.estado.setText(t("st_long_warning", minutes=f"{2 ** ((seg - 5) / 2.5) * 6:.0f}") if seg > 5 else "")
 
     # --- utilidades de interfaz
-    def _boton(self, nombres, reserva, ayuda, accion, tam=22):
+    def _boton(self, nombres, reserva, ayuda, accion, tam=22, color=None, texto=False):
         b = QToolButton()
-        b.setIcon(icono(nombres, reserva))
+        b.setIcon(ventana_ayuda.icono(color) if color else icono(nombres, reserva))
         b.setIconSize(QSize(tam - 4, tam - 4))
         b.setAutoRaise(True)
+        if texto:
+            b.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
         b.clicked.connect(accion)
         self.ayuda.poner(b, ayuda)
         return b
+
+    def _icono_label(self, nombre, tam=16):
+        l = QLabel()
+        l.setPixmap(ventana_ayuda.icono(nombre).pixmap(tam, tam))
+        return l
 
     def _mostrar_carpeta(self):
         txt = self.carpeta
@@ -556,7 +602,7 @@ class PanelVideoIA(DockWidget):
         mp4 = os.path.join(self.carpeta, time.strftime("video_%Y%m%d_%H%M%S.mp4"))
         fotogramas = self._plan()[0]
         self._lanzar(Trabajo("generar", png=png, movimiento=movimiento, fotogramas=fotogramas,
-                             bucle=self.c_bucle.isChecked(), repeticiones=self.reps.value(),
+                             bucle=self.c_bucle.isChecked(), repeticiones=1,
                              pelicula=self.c_peli.isChecked(), ancho=ancho, alto=alto, mp4=mp4,
                              fluidez=fluidez, multiplicador=self.multiplicador.currentData(),
                              lenta=self.c_lenta.isChecked() and fluidez != "no"))

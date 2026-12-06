@@ -104,6 +104,43 @@ class DialogoAyuda(QDialog):
         tipos = {tipo for tipo, _ in filas}
         resumen = "mal" if "mal" in tipos else ("aviso" if "aviso" in tipos else "ok")
         pagina, capa = self._pagina(t("status_title"))
+
+        # Idioma arriba del todo: es lo que más cuesta encontrar, así que va lo primero que se ve.
+        fila_idioma = QHBoxLayout()
+        fila_idioma.addWidget(QLabel(t("lang_label")))
+        combo_idioma = QComboBox()
+        combo_idioma.addItem(t("lang_auto"), "")
+        for codigo, nombre_idioma in idiomas.idiomas_disponibles().items():
+            combo_idioma.addItem(f"{nombre_idioma} ({codigo})", codigo)
+        combo_idioma.setCurrentIndex(max(0, combo_idioma.findData(idiomas.idioma_elegido())))
+        fila_idioma.addWidget(combo_idioma, 1)
+        boton_carpeta = QToolButton()
+        boton_carpeta.setText(t("lang_open_folder"))
+        boton_carpeta.setIcon(icono("carpeta"))
+        boton_carpeta.setIconSize(QSize(20, 20))
+        boton_carpeta.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        boton_carpeta.clicked.connect(lambda: abrir(idiomas.CARPETA_IDIOMAS))
+        fila_idioma.addWidget(boton_carpeta)
+        capa.addLayout(fila_idioma)
+        nota_idioma = QLabel(t("lang_note"))
+        nota_idioma.setWordWrap(True)
+        nota_idioma.setTextFormat(Qt.RichText)
+        nota_idioma.setEnabled(False)
+        capa.addWidget(nota_idioma)
+
+        def cambio_idioma(_indice):
+            idiomas.cambiar(combo_idioma.currentData() or "")   # retraduce también los paneles abiertos
+            self.reabrir = True
+            self.accept()
+        combo_idioma.currentIndexChanged.connect(cambio_idioma)
+
+        capa.addSpacing(10)
+        linea = QFrame()
+        linea.setFrameShape(QFrame.HLine)
+        linea.setEnabled(False)
+        capa.addWidget(linea)
+        capa.addSpacing(6)
+
         intro = QLabel(t("status_intro"))
         intro.setWordWrap(True)
         capa.addWidget(intro)
@@ -135,35 +172,6 @@ class DialogoAyuda(QDialog):
         fila_leeme.addStretch(1)
         capa.addLayout(fila_leeme)
 
-        # Idioma: automático (el de Krita) o uno elegido a mano; cualquiera puede añadir el suyo.
-        capa.addSpacing(8)
-        fila_idioma = QHBoxLayout()
-        fila_idioma.addWidget(QLabel(t("lang_label")))
-        combo_idioma = QComboBox()
-        combo_idioma.addItem(t("lang_auto"), "")
-        for codigo, nombre_idioma in idiomas.idiomas_disponibles().items():
-            combo_idioma.addItem(f"{nombre_idioma} ({codigo})", codigo)
-        combo_idioma.setCurrentIndex(max(0, combo_idioma.findData(idiomas.idioma_elegido())))
-        fila_idioma.addWidget(combo_idioma, 1)
-        boton_carpeta = QToolButton()
-        boton_carpeta.setText(t("lang_open_folder"))
-        boton_carpeta.setIcon(icono("carpeta"))
-        boton_carpeta.setIconSize(QSize(20, 20))
-        boton_carpeta.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
-        boton_carpeta.clicked.connect(lambda: abrir(idiomas.CARPETA_IDIOMAS))
-        fila_idioma.addWidget(boton_carpeta)
-        capa.addLayout(fila_idioma)
-        nota_idioma = QLabel(t("lang_note"))
-        nota_idioma.setWordWrap(True)
-        nota_idioma.setTextFormat(Qt.RichText)
-        nota_idioma.setEnabled(False)
-        capa.addWidget(nota_idioma)
-
-        def cambio_idioma(_indice):
-            idiomas.cambiar(combo_idioma.currentData() or "")   # retraduce también los paneles abiertos
-            self.reabrir = True
-            self.accept()
-        combo_idioma.currentIndexChanged.connect(cambio_idioma)
         capa.addStretch(1)
         pestanas.addTab(pagina, icono(resumen), t("status_tab"))
 
@@ -305,13 +313,15 @@ def icono(nombre):
         circulo("#e53935")
         relleno()
         p.drawRoundedRect(21, 21, 22, 22, 3, 3)
-    elif nombre == "tab_bucle":              # naranja con flecha que vuelve al principio
+    elif nombre == "tab_bucle":              # naranja con dos flechas en círculo (repetir)
         circulo("#fb8c00")
         p.setPen(QPen(blanco, 7, Qt.SolidLine, Qt.RoundCap))
         p.setBrush(Qt.NoBrush)
-        p.drawArc(17, 17, 30, 30, 100 * 16, 290 * 16)
+        p.drawArc(15, 15, 34, 34, 20 * 16, 140 * 16)
+        p.drawArc(15, 15, 34, 34, 200 * 16, 140 * 16)
         relleno()
-        p.drawPolygon(QPolygonF([QPointF(27, 8), QPointF(40, 17), QPointF(27, 26)]))
+        p.drawPolygon(QPolygonF([QPointF(47, 15), QPointF(49, 28), QPointF(37, 23)]))
+        p.drawPolygon(QPolygonF([QPointF(17, 49), QPointF(15, 36), QPointF(27, 41)]))
     elif nombre == "pelicula":               # marrón con tira de película
         circulo("#6d4c41")
         relleno()
@@ -327,19 +337,18 @@ def icono(nombre):
         for x, alfa in ((13, 110), (26, 180), (39, 255)):
             relleno(QColor(255, 255, 255, alfa))
             p.drawRoundedRect(x, 19, 11, 26, 3, 3)
-    elif nombre == "rapido":                 # azul con ⏩
+    elif nombre == "rapido":                 # azul con un rayo (rápido)
         circulo("#1e88e5")
         relleno()
-        triangulo(15, 20, 17, 24)
-        triangulo(32, 20, 17, 24)
-    elif nombre == "bueno":                  # morado con destellos (IA)
+        p.drawPolygon(QPolygonF([QPointF(35, 10), QPointF(18, 36), QPointF(29, 36), QPointF(25, 54),
+                                 QPointF(46, 28), QPointF(34, 28)]))
+    elif nombre == "bueno":                  # morado con una estrella (mejor calidad, IA)
         circulo("#8e24aa")
         relleno()
-        for cx, cy, r in ((29, 35, 17), (45, 19, 8)):
-            c = r * 0.28
-            p.drawPolygon(QPolygonF([QPointF(cx, cy - r), QPointF(cx + c, cy - c), QPointF(cx + r, cy),
-                                     QPointF(cx + c, cy + c), QPointF(cx, cy + r), QPointF(cx - c, cy + c),
-                                     QPointF(cx - r, cy), QPointF(cx - c, cy - c)]))
+        cx, cy, r, c = 32, 32, 19, 19 * 0.28
+        p.drawPolygon(QPolygonF([QPointF(cx, cy - r), QPointF(cx + c, cy - c), QPointF(cx + r, cy),
+                                 QPointF(cx + c, cy + c), QPointF(cx, cy + r), QPointF(cx - c, cy + c),
+                                 QPointF(cx - r, cy), QPointF(cx - c, cy - c)]))
     elif nombre == "lenta":                  # índigo con reloj de arena
         circulo("#5e35b1")
         relleno()
@@ -399,5 +408,19 @@ def icono(nombre):
         p.drawRoundedRect(4, 18, 56, 38, 5, 5)
         relleno(QColor("#f6c143"))
         p.drawRoundedRect(4, 25, 56, 31, 5, 5)
+    elif nombre == "descargar":              # azul con flecha hacia abajo (instalar modelos)
+        circulo("#1565c0")
+        p.setPen(QPen(blanco, 7, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+        p.setBrush(Qt.NoBrush)
+        p.drawLine(32, 14, 32, 38)
+        relleno()
+        p.drawPolygon(QPolygonF([QPointF(18, 34), QPointF(46, 34), QPointF(32, 50)]))
+    elif nombre == "refrescar":              # verde azulado con flecha circular (volver a comprobar)
+        circulo("#00897b")
+        p.setPen(QPen(blanco, 7, Qt.SolidLine, Qt.RoundCap))
+        p.setBrush(Qt.NoBrush)
+        p.drawArc(14, 14, 36, 36, -20 * 16, 260 * 16)
+        relleno()
+        p.drawPolygon(QPolygonF([QPointF(44, 13), QPointF(50, 25), QPointF(37, 24)]))
     p.end()
     return QIcon(pix)
