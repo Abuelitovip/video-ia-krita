@@ -1,6 +1,6 @@
 # 🎬 AI Video (Wan 2.2) for Krita
 
-*(En español: [LEEME.txt](LEEME.txt))*
+*(En español: [LEEME.md](LEEME.md))*
 
 ![Krita](https://img.shields.io/badge/Krita-5.2%2B-3860A8?logo=krita&logoColor=white)
 ![Platform](https://img.shields.io/badge/platform-Windows-0078D6?logo=windows&logoColor=white)
