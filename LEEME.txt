@@ -1,0 +1,89 @@
+VÍDEO IA (Wan 2.2) para Krita
+=============================
+
+(In English: README.txt)
+
+Complemento no oficial. Añade a Krita un panel "Vídeo IA" que convierte el lienzo en un
+vídeo corto con Wan 2.2 (imagen a vídeo), usando el servidor local de Krita AI Diffusion.
+  - Escribe qué debe moverse y pulsa el botón de generar. El vídeo se guarda en
+    Vídeos\GeneradosIA (se puede cambiar la carpeta) y nunca reemplaza a uno anterior.
+  - Duración de 1 a 10 segundos (4 s por defecto). Más de 5 s tarda bastante más.
+  - "Bucle": el último fotograma vuelve al primero, para repetirlo sin saltos (×N veces;
+    empieza siempre en ×1).
+  - "Película": grano, polvo y color de película antigua.
+  - Fluidez: botón ffmpeg (rápido, sin descargas) o RIFE (mejor calidad; si falta, el
+    panel te pregunta si quieres instalarlo, ~40 MB, y después reiniciar el servidor).
+    Con RIFE se elige ×2, ×3 o ×4
+    (1, 2 o 3 fotogramas inventados entre cada dos reales).
+  - "Cámara lenta": el vídeo va a la mitad de velocidad. Genera la mitad de segundos
+    (tarda mucho menos) y los fotogramas inventados rellenan el resto: un vídeo de 10 s
+    tarda como uno de 5 s. Ideal para movimientos suaves (pelo, humo, respiración).
+    Al activarla, RIFE pasa de ×2 a ×4 para seguir igual de fluido (32 fps).
+  - Vista previa en GIF dentro del panel (se puede ocultar con el ojo); clic en ella para
+    abrir el vídeo. Botones para detener, abrir la carpeta y cambiarla.
+  - Ayuda al dejar el ratón 2 segundos sobre cada botón, y botón "?" (arriba a la
+    derecha): ayuda con pestañas y una pestaña "Estado" que dice si están el servidor,
+    los modelos, RIFE y ffmpeg. Desde ahí también se abre este LEEME.
+  - Debajo de los botones de fluidez se ve qué saldrá: cuántos segundos genera Wan (lo
+    que tarda) y cuánto dura el vídeo final, a cuántos fotogramas por segundo.
+
+Idiomas
+-------
+  El panel está en español e inglés. Por defecto sigue el idioma de Krita; puedes elegir
+  otro en la ayuda ("?" > Estado > Idioma) y cambia al momento.
+  Para añadir tu idioma: abre la carpeta "idiomas" (botón en ese mismo sitio), copia
+  en.json, renómbralo con el código de tu idioma (fr.json, de.json…) y traduce solo el
+  texto de la derecha de cada línea. Lo que falte sale en inglés.
+
+Requisitos
+----------
+  - Krita 5.2 o superior con el plugin AI Diffusion (Acly) y su servidor LOCAL instalado
+    (Configurar > Servidor local). Vale el que instala el propio plugin, esté en la
+    carpeta que esté: Vídeo IA lee la carpeta y la dirección de los ajustes de AI Diffusion.
+  - Tarjeta gráfica NVIDIA con 8 GB de VRAM o más y unos 32 GB de RAM.
+  - Unos 24 GB libres para los modelos de vídeo. NO los descarga el instalador: la primera
+    vez, el panel dice cuáles faltan, cuánto pesan y pregunta antes de descargarlos
+    (Wan 2.2 I2V 14B en GGUF Q4_K_S, LoRAs LightX2V de 4 pasos, codificador umt5 y VAE).
+  - Tiempo orientativo con una RTX 4070 portátil: unos 10 minutos un clip de 5 s.
+
+Cómo instalar
+-------------
+  1. Cierra Krita del todo.
+  2. Descomprime este zip en cualquier carpeta.
+  3. (Opcional) Doble clic en COMPROBAR.bat: dice qué hay y qué falta, sin cambiar nada.
+  4. Doble clic en INSTALAR.bat.
+     - Copia el complemento a %APPDATA%\krita\pykrita\video_ia y lo activa en Krita.
+     - Si ya había una versión, antes la guarda en
+       %APPDATA%\krita\copias_plugin\video_ia_antes_FECHA
+       y conserva los tiempos que el panel ha aprendido de tus vídeos y los idiomas
+       que hayas añadido.
+     - Al terminar te dice qué falta: servidor, modelos de vídeo (cuáles y cuánto pesan)
+       y RIFE. No descarga nada: los modelos y RIFE se instalan desde el panel, que
+       pregunta antes.
+     Los mensajes del instalador salen en español si Windows está en español; si no,
+     en inglés.
+  5. Abre Krita. Si el panel no aparece: Preferencias > Paneles > Vídeo IA.
+
+Cómo desinstalar
+----------------
+  Cierra Krita y haz doble clic en DESINSTALAR.bat. Borra el complemento y lo desactiva.
+  NO borra los modelos de vídeo ni RIFE (están en el servidor de AI Diffusion y pesan
+  mucho) ni tus vídeos.
+
+Casos especiales
+----------------
+  - Si Krita guarda sus datos en otra carpeta, ejecuta desde una consola:
+      INSTALAR.bat --krita-datos "RUTA\krita" --kritarc "RUTA\kritarc"
+  - Si usas un ComfyUI propio (no el del plugin), el panel usa la dirección que tenga
+    AI Diffusion. Los modelos y RIFE solo se pueden instalar solos en un servidor local.
+  - Windows "Acceso controlado a carpetas": el vídeo se monta en la carpeta temporal y
+    Krita lo mueve a Vídeos, así que no hace falta desactivar esa protección.
+
+Contenido
+---------
+  INSTALAR.bat / DESINSTALAR.bat / COMPROBAR.bat     lanzadores (doble clic)
+  herramientas\instalar.py, herramientas\lanzar.ps1  el instalador
+  plugin\video_ia, plugin\video_ia.desktop           el complemento para Krita
+  plugin\video_ia\idiomas\*.json                     los textos del panel (uno por idioma)
+
+Wan 2.2 es de Alibaba (Apache-2.0); RIFE / ComfyUI-Frame-Interpolation, de Fannovel16.

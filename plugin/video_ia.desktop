@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Service
+ServiceTypes=Krita/PythonPlugin
+X-KDE-Library=video_ia
+X-Python-2-Compatible=false
+Name=Vídeo IA (Wan 2.2)
+Comment=Genera un vídeo a partir del lienzo con Wan 2.2 usando el servidor local de Krita AI Diffusion
