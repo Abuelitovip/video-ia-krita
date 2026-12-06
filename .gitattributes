@@ -1,3 +1,0 @@
-# Keeps the demo video out of "Download ZIP" / git archive downloads — it's only
-# needed to render the README preview on GitHub, not to install or use the plugin.
-assets/ export-ignore

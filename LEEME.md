@@ -8,8 +8,8 @@
 ![Wan 2.2](https://img.shields.io/badge/modelo-Wan%202.2-FF6F00)
 ![Licencia](https://img.shields.io/badge/licencia-Apache--2.0-blue)
 
-[![Ver la demo](assets/demo_thumb.jpg)](https://raw.githubusercontent.com/Abuelitovip/video-ia-krita/main/assets/demo.mp4)
-<br><sub>▶️ Haz clic en la imagen para reproducir el vídeo de la demo</sub>
+[![Ver la demo](https://img.youtube.com/vi/bOC6kPLm120/maxresdefault.jpg)](https://www.youtube.com/watch?v=bOC6kPLm120)
+<br><sub>▶️ Haz clic para ver el vídeo de la demo en YouTube</sub>
 
 Complemento no oficial que añade a Krita un panel **🎥 Vídeo IA**, convirtiendo tu lienzo en un vídeo corto con **Wan 2.2** (imagen a vídeo), usando el servidor local de Krita AI Diffusion.
 
