@@ -2,7 +2,7 @@
 import os, shutil, subprocess, sys, tempfile, time
 
 from krita import DockWidget, DockWidgetFactory, DockWidgetFactoryBase, Krita  # type: ignore
-from PyQt5.QtCore import QEvent, QObject, QSize, QStandardPaths, Qt, QThread, QTimer, pyqtSignal
+from PyQt5.QtCore import QBuffer, QEvent, QIODevice, QObject, QSize, QStandardPaths, Qt, QThread, QTimer, pyqtSignal
 from PyQt5.QtGui import QCursor, QIcon, QMovie
 from PyQt5.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit,
                              QProgressBar, QSizePolicy, QSpinBox, QStyle, QToolButton, QToolTip, QVBoxLayout, QWidget)
@@ -267,9 +267,12 @@ class PanelVideoIA(DockWidget):
                                    "", self.alternar_vista, color="vista")
         self.b_vista.setCheckable(True)
         self.b_vista.setChecked(Krita.instance().readSetting(AJUSTES, "vista", "1") == "1")
+        self.b_limpiar = self._boton(["edit-delete", "user-trash"], QStyle.SP_TrashIcon,
+                                     "", self.limpiar_gifs, color="papelera")
         fila.addWidget(self.b_cambiar)
         fila.addWidget(self.l_carpeta, 1)
         fila.addWidget(self.b_vista)
+        fila.addWidget(self.b_limpiar)
         v.addLayout(fila)
         self._mostrar_carpeta()
         self._mostrar_vista(self.b_vista.isChecked())
@@ -315,7 +318,7 @@ class PanelVideoIA(DockWidget):
                          (self.l_resumen, "tip_summary"), (self.b_generar, "tip_generate"),
                          (self.b_detener, "tip_stop"), (self.l_ultimo, "tip_last"),
                          (self.b_abrir, "tip_open_folder"), (self.b_cambiar, "tip_change_folder"),
-                         (self.b_vista, "tip_preview")):
+                         (self.b_vista, "tip_preview"), (self.b_limpiar, "tip_clear_previews")):
             p(w, t(clave))
         self._actualizar_resumen()
         self._poner_ultimo(self.ultimo_mp4)
@@ -574,9 +577,11 @@ class PanelVideoIA(DockWidget):
         ancho, alto = nucleo.medidas(w, h)
         img = doc.projection(x, y, w, h) if hasattr(doc, "projection") else doc.thumbnail(w, h)
         img = img.scaled(ancho, alto, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
-        png = os.path.join(tempfile.gettempdir(), f"video_ia_lienzo_{int(time.time())}.png")
-        if not img.save(png, "PNG"):
+        buffer = QBuffer()
+        buffer.open(QIODevice.WriteOnly)
+        if not img.save(buffer, "PNG"):
             raise RuntimeError(t("err_save_canvas"))
+        png = bytes(buffer.data())   # bytes en memoria: el lienzo no toca disco
         return png, ancho, alto
 
     def generar(self):
@@ -721,6 +726,34 @@ class PanelVideoIA(DockWidget):
                 os.startfile(self.carpeta)
         else:
             subprocess.Popen(["xdg-open", self.carpeta])
+
+    def limpiar_gifs(self):
+        if self.pelicula_gif:
+            self.pelicula_gif.stop()
+            self.vista.setMovie(None)
+            self.pelicula_gif = None
+        self.ultimo_gif = None
+        borrados, fallidos = 0, 0
+        for f in os.listdir(tmp_gifs()):
+            if f.lower().endswith(".gif"):
+                try:
+                    os.remove(os.path.join(tmp_gifs(), f))
+                    borrados += 1
+                except OSError:
+                    fallidos += 1
+        # también las imágenes sueltas que haya en la raíz de Temp (de este plugin u otros):
+        # solo archivos directos de la carpeta, nunca dentro de subcarpetas de otros programas
+        raiz = tempfile.gettempdir()
+        for f in os.listdir(raiz):
+            ruta = os.path.join(raiz, f)
+            if os.path.isfile(ruta) and f.lower().endswith((".png", ".jpg", ".jpeg")):
+                try:
+                    os.remove(ruta)
+                    borrados += 1
+                except OSError:
+                    fallidos += 1
+        self.estado.setText(t("st_previews_cleared", n=borrados) if not fallidos
+                            else t("st_previews_cleared_some", n=borrados, fallidos=fallidos))
 
     def cambiar_carpeta(self):
         nueva = QFileDialog.getExistingDirectory(self, t("dlg_choose_folder"), self.carpeta)

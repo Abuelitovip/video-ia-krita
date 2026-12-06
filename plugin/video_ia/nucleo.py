@@ -121,11 +121,9 @@ class Comfy:
             archivos.append(fila)
         return nodos, archivos
 
-    def subir_imagen(self, ruta):
+    def subir_imagen(self, datos, nombre="lienzo.png"):
+        """`datos` son los bytes PNG en memoria: el lienzo no pasa por ningún archivo temporal."""
         limite = uuid.uuid4().hex
-        nombre = os.path.basename(ruta)
-        with open(ruta, "rb") as fh:
-            datos = fh.read()
         cuerpo = (f"--{limite}\r\nContent-Disposition: form-data; name=\"image\"; filename=\"{nombre}\"\r\n"
                   f"Content-Type: image/png\r\n\r\n").encode() + datos + \
                  (f"\r\n--{limite}\r\nContent-Disposition: form-data; name=\"overwrite\"\r\n\r\ntrue"
@@ -425,7 +423,7 @@ class Cronometro:
 
 def generar(comfy, imagen_png, movimiento, carpeta_tmp, fotogramas=81, bucle=True, seed=None,
             ancho=832, alto=480, alto_fn=lambda: False, avisar=lambda texto, valor, maximo: None, rife=False):
-    """Sube la imagen, genera y descarga los fotogramas. Devuelve (rutas, seed)."""
+    """Sube la imagen (bytes PNG en memoria), genera y descarga los fotogramas. Devuelve (rutas, seed)."""
     seed = seed if seed is not None else random.randint(0, 2**31)
     avisar(tr("prog_uploading"), 0, 0)
     nombre = comfy.subir_imagen(imagen_png)
