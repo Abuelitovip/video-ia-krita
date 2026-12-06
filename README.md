@@ -8,7 +8,7 @@
 ![Wan 2.2](https://img.shields.io/badge/model-Wan%202.2-FF6F00)
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 
-<video src="assets/demo.mp4" controls width="700"></video>
+<video src="https://raw.githubusercontent.com/Abuelitovip/video-ia-krita/main/assets/demo.mp4" controls width="700"></video>
 
 An unofficial Krita plugin that adds an **🎥 AI Video** panel, turning your canvas into a short video with **Wan 2.2** (image-to-video), using the local server from Krita AI Diffusion.
 
